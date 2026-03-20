@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Todo App</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f4f4;
+  display: flex;
+  justify-content: center;
+  padding: 40px;
+}
+.container {
+  background: #fff;
+  padding: 20px;
+  width: 450px;
+  border-radius: 10px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+h2 {
+  text-align: center;
+}
+.form {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+input {
+  flex: 1;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+button {
+  border: none;
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.add-btn {
+  background: #28a745;
+  color: #fff;
+}
+.clear-btn {
+  background: red;
+  color: #fff;
+  width: 100%;
+  margin-top: 10px;
+}
+ul {
+  list-style: none;
+  padding: 0;
+  margin-top: 10px;
+}
+li {
+  padding: 10px;
+  border-bottom: 1px solid #ddd;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.task {
+  flex: 1;
+  cursor: pointer;
+}
+.done {
+  text-decoration: line-through;
+  color: #888;
+}
+.actions {
+  display: flex;
+  gap: 5px;
+}
+.edit-btn {
+  background: #ffc107;
+}
+.delete-btn {
+  background: red;
+  color: #fff;
+}
+.stats {
+  text-align: center;
+  font-size: 14px;
+  color: #555;
+  margin-bottom: 10px;
+}
+.empty {
+  text-align: center;
+  color: #888;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Danh sách công việc</h2>
+
+  <div class="stats" id="stats"></div>
+
+  <form class="form" id="form">
+    <input type="text" id="taskInput" placeholder="Nhập công việc...">
+    <button type="submit" class="add-btn">Thêm</button>
+  </form>
+
+  <ul id="list"></ul>
+
+  <button class="clear-btn" id="clearAll">Xóa toàn bộ danh sách</button>
+</div>
+
+<script>
+let todos = JSON.parse(localStorage.getItem("myTodos")) || [];
+
+const form = document.getElementById("form");
+const input = document.getElementById("taskInput");
+const list = document.getElementById("list");
+const stats = document.getElementById("stats");
+const clearAllBtn = document.getElementById("clearAll");
+
+function save() {
+  localStorage.setItem("myTodos", JSON.stringify(todos));
+}
+
+function updateStats() {
+  const total = todos.length;
+  const done = todos.filter(t => t.done).length;
+  const percent = total === 0 ? 0 : Math.round((done / total) * 100);
+  stats.textContent = `Tổng công việc: ${total} | Đã hoàn thành: ${done} (${percent}%)`;
+}
+
+function render() {
+  list.innerHTML = "";
+
+  if (todos.length === 0) {
+    list.innerHTML = '<li class="empty">Chưa có công việc nào...</li>';
+  }
+
+  todos.forEach((todo, index) => {
+    const li = document.createElement("li");
+
+    const span = document.createElement("span");
+    span.textContent = todo.text;
+    span.className = "task" + (todo.done ? " done" : "");
+    span.onclick = () => {
+      todo.done = !todo.done;
+      save();
+      render();
+    };
+
+    const actions = document.createElement("div");
+    actions.className = "actions";
+
+    const editBtn = document.createElement("button");
+    editBtn.textContent = "✏️";
+    editBtn.className = "edit-btn";
+    editBtn.onclick = () => {
+      const editInput = document.createElement("input");
+      editInput.type = "text";
+      editInput.value = todo.text;
+      li.replaceChild(editInput, span);
+      editInput.focus();
+      editInput.select();
+
+      editInput.addEventListener("keydown", function(e) {
+        if (e.key === "Enter") {
+          const newValue = editInput.value.trim();
+          if (!newValue) return;
+          todos[index].text = newValue;
+          save();
+          render();
+        }
+        if (e.key === "Escape") {
+          render();
+        }
+      });
+    };
+
+    const delBtn = document.createElement("button");
+    delBtn.textContent = "🗑️";
+    delBtn.className = "delete-btn";
+    delBtn.onclick = () => {
+      const ok = window.confirm("Bạn có chắc muốn xóa công việc này?");
+      if (!ok) return;
+      todos.splice(index, 1);
+      save();
+      render();
+    };
+
+    actions.appendChild(editBtn);
+    actions.appendChild(delBtn);
+
+    li.appendChild(span);
+    li.appendChild(actions);
+    list.appendChild(li);
+  });
+
+  updateStats();
+}
+
+form.addEventListener("submit", function(e) {
+  e.preventDefault();
+  const value = input.value.trim();
+  if (!value) return;
+  todos.push({ text: value, done: false });
+  save();
+  render();
+  input.value = "";
+});
+
+clearAllBtn.onclick = () => {
+  const ok = window.confirm("Bạn có chắc muốn xóa toàn bộ danh sách?");
+  if (!ok) return;
+  todos = [];
+  save();
+  render();
+};
+
+render();
+</script>
+
+</body>
+</html>

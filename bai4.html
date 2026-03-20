@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Todo App</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f4f4;
+  display: flex;
+  justify-content: center;
+  padding: 40px;
+}
+.container {
+  background: #fff;
+  padding: 20px;
+  width: 400px;
+  border-radius: 10px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+h2 {
+  text-align: center;
+}
+.form {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+input {
+  flex: 1;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+button {
+  padding: 10px 15px;
+  border: none;
+  background: #28a745;
+  color: #fff;
+  border-radius: 6px;
+  cursor: pointer;
+}
+button:hover {
+  background: #218838;
+}
+ul {
+  list-style: none;
+  padding: 0;
+}
+li {
+  padding: 10px;
+  border-bottom: 1px solid #ddd;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.task {
+  flex: 1;
+  cursor: pointer;
+}
+.done {
+  text-decoration: line-through;
+  color: #888;
+}
+.delete-btn {
+  background: red;
+  color: #fff;
+  border: none;
+  padding: 5px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.delete-btn:hover {
+  background: darkred;
+}
+.empty {
+  text-align: center;
+  color: #888;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Danh sách công việc</h2>
+  <form class="form" id="form">
+    <input type="text" id="taskInput" placeholder="Nhập công việc...">
+    <button type="submit">Thêm</button>
+  </form>
+  <ul id="list"></ul>
+</div>
+
+<script>
+let todos = JSON.parse(localStorage.getItem("myTodos")) || [
+  { text: "Học JavaScript", done: false },
+  { text: "Làm bài tập", done: true }
+];
+
+const form = document.getElementById("form");
+const input = document.getElementById("taskInput");
+const list = document.getElementById("list");
+
+function save() {
+  localStorage.setItem("myTodos", JSON.stringify(todos));
+}
+
+function render() {
+  list.innerHTML = "";
+  if (todos.length === 0) {
+    list.innerHTML = '<li class="empty">Chưa có công việc</li>';
+    return;
+  }
+
+  todos.forEach((todo, index) => {
+    const li = document.createElement("li");
+
+    const span = document.createElement("span");
+    span.textContent = todo.text;
+    span.className = "task" + (todo.done ? " done" : "");
+    span.onclick = () => {
+      todo.done = !todo.done;
+      save();
+      render();
+    };
+
+    const delBtn = document.createElement("button");
+    delBtn.textContent = "Xóa";
+    delBtn.className = "delete-btn";
+    delBtn.onclick = () => {
+      const confirmDelete = window.confirm("Bạn có chắc muốn xóa công việc này?");
+      if (!confirmDelete) return;
+      todos.splice(index, 1);
+      save();
+      render();
+    };
+
+    li.appendChild(span);
+    li.appendChild(delBtn);
+    list.appendChild(li);
+  });
+}
+
+form.addEventListener("submit", function(e) {
+  e.preventDefault();
+  const value = input.value.trim();
+  if (!value) return;
+
+  todos.push({ text: value, done: false });
+  save();
+  render();
+  input.value = "";
+});
+
+render();
+</script>
+
+</body>
+</html>
